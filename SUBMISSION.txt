@@ -3,7 +3,7 @@ School Management Dashboard
 
 Team members:
   - charbel N assaad - 202401829
-  - Joseph A Tomko -  202301835i
+  - Joseph A Tomko -  202301835
 
 Public GitHub repository:
   https://github.com/charbelasd1/school-dashboard
