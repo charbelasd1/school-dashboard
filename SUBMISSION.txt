@@ -6,13 +6,13 @@ Team members:
   - <Full name> - <Student ID>
 
 Public GitHub repository:
-  https://github.com/<username>/<repo>
+  https://github.com/charbelasd1/school-dashboard
 
 Live Render deployment URL:
-  https://<service-name>.onrender.com
+  https://school-dashboard-z15a.onrender.com
 
 MongoDB Atlas connection string URI:
-  mongodb+srv://<user>:<password>@<cluster>.mongodb.net/school_dashboard?retryWrites=true&w=majority
+  mongodb+srv://josephtomko9_db_user:<password>@app.lxvmfce.mongodb.net/school_dashboard?retryWrites=true&w=majority&appName=app
 
 Demo accounts (after running `npm run seed` against Atlas):
   admin@school.edu  / Admin123!   (role: admin)
