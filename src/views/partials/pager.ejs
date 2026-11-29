@@ -1,0 +1,21 @@
+<% if (pager.total > 0) {
+  var from = pager.skip + 1, to = Math.min(pager.total, pager.skip + pager.pageSize);
+  var pages = [];
+  for (var p = 1; p <= pager.pages; p++) {
+    if (p === 1 || p === pager.pages || Math.abs(p - pager.page) <= 1) pages.push(p);
+    else if (pages[pages.length - 1] !== '…') pages.push('…');
+  }
+%>
+<div class="pager">
+  <span class="result-count"><%= from %>–<%= to %> of <%= pager.total %></span>
+  <% if (pager.pages > 1) { %>
+  <nav class="pager-links" aria-label="Pagination">
+    <% if (pager.page > 1) { %><a href="<%= urlWith({ page: pager.page - 1 }) %>" aria-label="Previous page"><svg class="i i-sm"><use href="#i-left"/></svg></a><% } else { %><span class="off"><svg class="i i-sm"><use href="#i-left"/></svg></span><% } %>
+    <% pages.forEach(function (p) { %>
+      <% if (p === '…') { %><span>…</span><% } else if (p === pager.page) { %><span class="on" aria-current="page"><%= p %></span><% } else { %><a href="<%= urlWith({ page: p }) %>"><%= p %></a><% } %>
+    <% }) %>
+    <% if (pager.page < pager.pages) { %><a href="<%= urlWith({ page: pager.page + 1 }) %>" aria-label="Next page"><svg class="i i-sm"><use href="#i-right"/></svg></a><% } else { %><span class="off"><svg class="i i-sm"><use href="#i-right"/></svg></span><% } %>
+  </nav>
+  <% } %>
+</div>
+<% } %>

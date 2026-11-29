@@ -1,0 +1,57 @@
+<%- include('../partials/header') %>
+<% var n = course.students.length, isFull = n >= course.capacity; %>
+<header class="page-head">
+  <div>
+    <nav class="crumbs"><a href="/dashboard">Home</a><span class="sep">›</span><a href="/courses">Courses</a><span class="sep">›</span><a href="/courses/<%= course._id %>"><%= course.code %></a><span class="sep">›</span><span>Roster</span></nav>
+    <h1>Course roster: <%= course.code %></h1>
+    <p class="lede"><%= course.title %> · <%= n %> of <%= course.capacity %> seats taken. Manage the Course ↔ Student relationship from the course side.</p>
+  </div>
+  <div class="page-actions"><a class="btn btn-ghost" href="/courses/<%= course._id %>"><svg class="i i-sm"><use href="#i-check"/></svg>Done</a></div>
+</header>
+
+<div class="grid grid-2">
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Enrolled <span class="muted">(<%= n %>)</span></h2>
+      <span class="small muted num"><%= Math.max(0, course.capacity - n) %> seats free</span>
+    </div>
+    <% if (!n) { %>
+      <%- include('../partials/empty', { heading: 'No students enrolled', text: 'Use the list on the right to enroll students.' }) %>
+    <% } else { %>
+      <ul class="roster">
+        <% course.students.forEach(function (s) { %>
+          <li>
+            <a class="person" href="/students/<%= s._id %>"><%- include('../partials/avatar', { name: s.fullName, seed: s.email, size: 'sm' }) %><span style="min-width:0"><span class="person-name"><%= s.fullName %></span><span class="person-sub"><%= s.major || 'Undeclared' %> · <%= fmt.yearLabel(s.year) %></span></span></a>
+            <form action="/courses/<%= course._id %>/roster/<%= s._id %>?_method=DELETE" method="POST" data-confirm="Remove <%= s.fullName %> from <%= course.code %>?" data-confirm-label="Remove">
+              <button type="submit" class="btn btn-ghost btn-sm"><svg class="i i-sm"><use href="#i-minus"/></svg>Remove</button>
+            </form>
+          </li>
+        <% }) %>
+      </ul>
+    <% } %>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Add students</h2>
+      <% if (available.length) { %><div class="field-search js-only" style="max-width:200px;flex:0 1 200px"><svg class="i i-sm"><use href="#i-search"/></svg><input type="search" placeholder="Filter" data-filter="available-list" aria-label="Filter available students"></div><% } %>
+    </div>
+    <% if (isFull) { %><div style="padding:14px 18px 0"><div class="alert alert-note"><svg class="i i-sm"><use href="#i-alert"/></svg>Course is full. <% if (can('update')) { %><a href="/courses/<%= course._id %>/edit">Raise capacity</a><% } %></div></div><% } %>
+    <% if (!available.length) { %>
+      <%- include('../partials/empty', { heading: 'No students available', text: 'All students are already enrolled in this course.' }) %>
+    <% } else { %>
+      <ul class="roster" id="available-list">
+        <% available.forEach(function (s) { %>
+          <li data-text="<%= s.fullName %> <%= s.email %> <%= s.major %>">
+            <span class="person"><%- include('../partials/avatar', { name: s.fullName, seed: s.email, size: 'sm' }) %><span style="min-width:0"><span class="person-name"><%= s.lastName %>, <%= s.firstName %></span><span class="person-sub"><%= s.email %></span></span></span>
+            <form action="/courses/<%= course._id %>/roster" method="POST">
+              <input type="hidden" name="studentId" value="<%= s._id %>">
+              <button type="submit" class="btn btn-ghost btn-sm" <%= isFull ? 'disabled' : '' %>><svg class="i i-sm"><use href="#i-plus"/></svg>Enroll</button>
+            </form>
+          </li>
+        <% }) %>
+      </ul>
+    <% } %>
+  </section>
+</div>
+<%- include('../partials/footer') %>

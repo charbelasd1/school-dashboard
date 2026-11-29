@@ -1,0 +1,7 @@
+<% if (can('delete')) { var isSmall = typeof small !== 'undefined' && small; %>
+  <form action="<%= action %>?_method=DELETE" method="POST" class="inline" data-confirm="<%= confirmText %>">
+    <button type="submit" class="btn btn-danger <%= isSmall ? 'btn-sm btn-icon' : '' %>" title="Delete" aria-label="Delete">
+      <svg class="i i-sm"><use href="#i-trash"/></svg><%= isSmall ? '' : 'Delete' %>
+    </button>
+  </form>
+<% } %>

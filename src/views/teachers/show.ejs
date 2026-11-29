@@ -1,0 +1,56 @@
+<%- include('../partials/header') %>
+<header class="page-head">
+  <div class="profile">
+    <%- include('../partials/avatar', { name: teacher.name, seed: teacher.email, size: 'lg', square: true }) %>
+    <div>
+      <nav class="crumbs"><a href="/dashboard">Home</a><span class="sep">›</span><a href="/teachers">Teachers</a><span class="sep">›</span><span><%= teacher.department || 'Faculty' %></span></nav>
+      <h1><%= teacher.name %></h1>
+      <div class="facts">
+        <span><svg class="i"><use href="#i-mail"/></svg><a href="mailto:<%= teacher.email %>"><%= teacher.email %></a></span>
+        <% if (teacher.department) { %><span><svg class="i"><use href="#i-teacher"/></svg><%= teacher.department %></span><% } %>
+        <span><svg class="i"><use href="#i-calendar"/></svg>Hired <%= fmt.date(teacher.hireDate) %></span>
+      </div>
+    </div>
+  </div>
+  <div class="page-actions">
+    <% if (can('update')) { %><a class="btn btn-ghost" href="/teachers/<%= teacher._id %>/edit"><svg class="i i-sm"><use href="#i-edit"/></svg>Edit</a><% } %>
+    <%- include('../partials/deleteButton', { action: '/teachers/' + teacher._id, confirmText: 'Delete teacher ' + teacher.name + '? Teachers who still have courses cannot be deleted.' }) %>
+  </div>
+</header>
+
+<% var years = teacher.hireDate ? Math.max(0, Math.floor((Date.now() - new Date(teacher.hireDate)) / (365.25 * 864e5))) : 0; %>
+<div class="statline" style="--cols: 4">
+  <div><b class="num"><%= teacher.courses.length %></b><span class="kpi-label">Courses</span></div>
+  <div><b class="num"><%= uniqueStudents %></b><span class="kpi-label">Students taught</span></div>
+  <div><b class="num"><%= totalCredits %></b><span class="kpi-label">Credit hours</span></div>
+  <div><b class="num"><%= years %><small> yrs</small></b><span class="kpi-label">Tenure</span></div>
+</div>
+
+<div class="section-title">
+  <div>
+    <h2>Courses taught</h2>
+  </div>
+  <% if (can('create')) { %><a class="btn btn-ghost btn-sm" href="/courses/new?teacher=<%= teacher._id %>"><svg class="i i-sm"><use href="#i-plus"/></svg>Add course for <%= teacher.name.split(' ')[0] %></a><% } %>
+</div>
+
+<% if (!teacher.courses.length) { %>
+  <div class="panel"><%- include('../partials/empty', { heading: 'No courses assigned', text: teacher.name + ' is not teaching anything yet.' }) %></div>
+<% } else { %>
+  <div class="panel table-wrap">
+    <table class="table">
+      <thead><tr><th>Code</th><th>Title</th><th class="r">Credits</th><th class="r">Enrolled</th><th style="width:22%" class="hide-sm">Capacity</th></tr></thead>
+      <tbody>
+        <% teacher.courses.forEach(function (c) { var n = enrolled[String(c._id)] || 0; var pct = Math.min(100, Math.round(n / c.capacity * 100)); %>
+          <tr>
+            <td><a class="code" href="/courses/<%= c._id %>"><%= c.code %></a></td>
+            <td><%= c.title %></td>
+            <td class="r num"><%= c.credits %></td>
+            <td class="r num"><%= n %> / <%= c.capacity %></td>
+            <td class="hide-sm"><div class="track"><div class="fill <%= pct >= 100 ? 'full' : pct >= 80 ? 'hot' : '' %>" style="--w: <%= pct %>%"></div></div></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+<% } %>
+<%- include('../partials/footer') %>

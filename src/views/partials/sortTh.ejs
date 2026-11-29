@@ -1,0 +1,5 @@
+<% var isOn = sort === key; var nextDir = isOn && dir === 'asc' ? 'desc' : 'asc'; %>
+<th class="<%= typeof cls !== 'undefined' ? cls : '' %>" aria-sort="<%= isOn ? (dir === 'asc' ? 'ascending' : 'descending') : 'none' %>">
+  <a href="<%= urlWith({ sort: key, dir: nextDir, page: '' }) %>" class="<%= isOn ? 'sorted' : '' %>"><%= label %>
+    <svg class="i"><use href="#i-<%= isOn ? (dir === 'asc' ? 'up' : 'down') : 'updown' %>"/></svg></a>
+</th>

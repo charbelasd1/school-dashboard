@@ -1,0 +1,79 @@
+<%- include('../partials/header') %>
+<% var filtered = q || year || major || status; %>
+<header class="page-head">
+  <div>
+    <nav class="crumbs"><a href="/dashboard">Home</a><span class="sep">›</span><span>Students</span></nav>
+    <h1>Students</h1>
+    <p class="lede"><%= fmt.plural(pager.total, 'student') %><%= filtered ? ' match your filters' : ' on the register' %>.</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-ghost" href="/students/export.csv<%= urlWith({}).replace(/^[^?]*/, '') %>"><svg class="i i-sm"><use href="#i-download"/></svg>Export CSV</a>
+    <% if (can('create')) { %><a class="btn btn-accent" href="/students/new" data-new><svg class="i i-sm"><use href="#i-plus"/></svg>New student</a><% } %>
+  </div>
+</header>
+
+<section class="panel">
+  <form class="toolbar" method="GET" action="/students" role="search">
+    <div class="field-search">
+      <svg class="i i-sm"><use href="#i-search"/></svg>
+      <input type="search" name="q" value="<%= q %>" placeholder="Search name, email, major" data-search-input aria-label="Search students">
+    </div>
+    <select name="major" class="compact" data-autosubmit aria-label="Major">
+      <option value="">All majors</option>
+      <% majors.forEach(function (m) { %><option <%= m === major ? 'selected' : '' %>><%= m %></option><% }) %>
+    </select>
+    <select name="year" class="compact" data-autosubmit aria-label="Year">
+      <option value="">All years</option>
+      <% [1,2,3,4,5].forEach(function (y) { %><option value="<%= y %>" <%= String(y) === year ? 'selected' : '' %>><%= fmt.yearLabel(y) %></option><% }) %>
+    </select>
+    <input type="hidden" name="sort" value="<%= sort %>"><input type="hidden" name="dir" value="<%= dir %>">
+    <% if (status) { %><input type="hidden" name="status" value="<%= status %>"><% } %>
+    <button class="btn btn-ghost btn-sm no-js">Apply</button>
+    <span class="grow"></span>
+    <div class="chips">
+      <a class="chip <%= !status ? 'on' : '' %>" href="<%= urlWith({ status: '', page: '' }) %>">All</a>
+      <a class="chip <%= status === 'unenrolled' ? 'on' : '' %>" href="<%= urlWith({ status: 'unenrolled', page: '' }) %>">No courses</a>
+    </div>
+    <% if (filtered) { %><a class="btn btn-quiet btn-sm" href="/students"><svg class="i i-sm"><use href="#i-x"/></svg>Clear</a><% } %>
+  </form>
+
+  <% if (!students.length) { %>
+    <%- include('../partials/empty', { heading: filtered ? 'No matches' : 'No students yet', text: filtered ? 'Try a different search or clear the filters.' : 'Add the first student to get started.', href: !filtered && can('create') ? '/students/new' : null, cta: 'Add a student' }) %>
+  <% } else { %>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr>
+        <%- include('../partials/sortTh', { key: 'name', label: 'Student' }) %>
+        <%- include('../partials/sortTh', { key: 'major', label: 'Major', cls: 'hide-sm' }) %>
+        <%- include('../partials/sortTh', { key: 'year', label: 'Year', cls: 'hide-sm' }) %>
+        <th>Courses</th>
+        <th class="r hide-sm">Credits</th>
+        <th class="actions"><span class="sr-only">Actions</span></th>
+      </tr></thead>
+      <tbody>
+        <% students.forEach(function (s) { var cr = s.courses.reduce(function (t, c) { return t + c.credits; }, 0); %>
+          <tr>
+            <td>
+              <a class="person" href="/students/<%= s._id %>">
+                <%- include('../partials/avatar', { name: s.fullName, seed: s.email }) %>
+                <span style="min-width:0"><span class="person-name"><%= s.fullName %></span><span class="person-sub"><%= s.email %></span></span>
+              </a>
+            </td>
+            <td class="hide-sm"><% if (s.major) { %><span class="tag"><span class="dot" style="--h: <%= fmt.hue(s.major) %>"></span><%= s.major %></span><% } else { %><span class="muted">—</span><% } %></td>
+            <td class="hide-sm small"><%= fmt.yearLabel(s.year) %></td>
+            <td><div class="codes"><% s.courses.forEach(function (c) { %><a class="code" href="/courses/<%= c._id %>"><%= c.code %></a><% }) %><% if (!s.courses.length) { %><span class="muted small">None</span><% } %></div></td>
+            <td class="r num hide-sm <%= cr > 18 ? '' : 'muted' %>" style="<%= cr > 18 ? 'color:var(--danger)' : '' %>"><%= cr %></td>
+            <td class="actions">
+              <% if (can('enroll')) { %><a class="btn btn-ghost btn-sm btn-icon" href="/students/<%= s._id %>/enroll" title="Enrollments" aria-label="Enrollments for <%= s.fullName %>"><svg class="i i-sm"><use href="#i-layers"/></svg></a><% } %>
+              <% if (can('update')) { %><a class="btn btn-ghost btn-sm btn-icon" href="/students/<%= s._id %>/edit" title="Edit" aria-label="Edit <%= s.fullName %>"><svg class="i i-sm"><use href="#i-edit"/></svg></a><% } %>
+              <%- include('../partials/deleteButton', { action: '/students/' + s._id, confirmText: 'Delete student ' + s.fullName + '? Their enrollments will be removed too.', small: true }) %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <%- include('../partials/pager') %>
+  <% } %>
+</section>
+<%- include('../partials/footer') %>

@@ -1,0 +1,45 @@
+<% var inv = function (f) { return errors[f] ? 'aria-invalid=true' : ''; }; %>
+<form action="<%= action %>" method="POST" class="panel panel-pad" novalidate>
+  <div class="form-section">
+    <div><h3>Personal details</h3><p>Name and school email address.</p></div>
+    <div class="form-grid">
+      <div class="field">
+        <label for="firstName">First name <span class="hint">required</span></label>
+        <input id="firstName" type="text" name="firstName" value="<%= student.firstName || '' %>" required autofocus <%= inv('firstName') %>>
+        <%- include('../partials/fieldError', { field: 'firstName' }) %>
+      </div>
+      <div class="field">
+        <label for="lastName">Last name <span class="hint">required</span></label>
+        <input id="lastName" type="text" name="lastName" value="<%= student.lastName || '' %>" required <%= inv('lastName') %>>
+        <%- include('../partials/fieldError', { field: 'lastName' }) %>
+      </div>
+      <div class="field full">
+        <label for="email">Email <span class="hint">required · unique</span></label>
+        <input id="email" type="email" name="email" value="<%= student.email || '' %>" required placeholder="name@student.edu" <%= inv('email') %>>
+        <%- include('../partials/fieldError', { field: 'email' }) %>
+      </div>
+    </div>
+  </div>
+  <div class="form-section">
+    <div><h3>Academic</h3><p>Field of study and year.</p></div>
+    <div class="form-grid">
+      <div class="field">
+        <label for="major">Major</label>
+        <input id="major" type="text" name="major" value="<%= student.major || '' %>" list="major-list" placeholder="e.g. Computer Science" <%= inv('major') %>>
+        <datalist id="major-list"><% (majors || []).forEach(function (m) { %><option value="<%= m %>"><% }) %></datalist>
+        <%- include('../partials/fieldError', { field: 'major' }) %>
+      </div>
+      <div class="field">
+        <label for="year">Year</label>
+        <select id="year" name="year" <%= inv('year') %>>
+          <% [1,2,3,4,5].forEach(function (y) { %><option value="<%= y %>" <%= String(student.year || 1) === String(y) ? 'selected' : '' %>><%= y %> — <%= fmt.yearLabel(y) %></option><% }) %>
+        </select>
+        <%- include('../partials/fieldError', { field: 'year' }) %>
+      </div>
+    </div>
+  </div>
+  <div class="form-actions">
+    <a class="btn btn-ghost" href="<%= cancelUrl %>">Cancel</a>
+    <button type="submit" class="btn btn-accent"><svg class="i i-sm"><use href="#i-check"/></svg><%= submitLabel %></button>
+  </div>
+</form>

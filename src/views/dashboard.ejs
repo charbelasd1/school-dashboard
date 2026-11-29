@@ -1,0 +1,123 @@
+<%- include('partials/header') %>
+<%
+  var now = new Date();
+  var majorTotal = majors.reduce(function (s, m) { return s + m.n; }, 0);
+  var yearTotal = years.reduce(function (s, y) { return s + y.n; }, 0);
+%>
+<div class="page-head">
+  <div>
+    <h1>Dashboard</h1>
+    <p class="lede">Welcome, <%= currentUser.name %>. Today is <%= now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) %>.</p>
+  </div>
+  <% if (can('create')) { %>
+  <div class="page-actions">
+    <a class="btn" href="/students/new"><svg class="i i-sm"><use href="#i-plus"/></svg>Add student</a>
+    <a class="btn btn-ghost" href="/courses/new">Add course</a>
+    <a class="btn btn-ghost" href="/teachers/new">Add teacher</a>
+  </div>
+  <% } %>
+</div>
+
+<% if (totals.unenrolled > 0) { %>
+  <div class="notice notice-info">
+    <svg class="i i-sm"><use href="#i-alert"/></svg>
+    <p><%= fmt.plural(totals.unenrolled, 'student is', 'students are') %> not enrolled in any course. <a href="/students?status=unenrolled">View list</a></p>
+  </div>
+<% } %>
+
+<div class="summary">
+  <a class="summary-box" href="/students"><span class="summary-label">Students</span><span class="summary-value"><%= counts.students %></span><span class="summary-note"><%= totals.unenrolled %> not enrolled</span></a>
+  <a class="summary-box" href="/courses"><span class="summary-label">Courses</span><span class="summary-value"><%= counts.courses %></span><span class="summary-note"><%= totals.seats %> seats offered</span></a>
+  <a class="summary-box" href="/teachers"><span class="summary-label">Teachers</span><span class="summary-value"><%= counts.teachers %></span><span class="summary-note"><%= counts.teachers ? (counts.courses / counts.teachers).toFixed(1) : 0 %> courses per teacher</span></a>
+  <div class="summary-box"><span class="summary-label">Enrollments</span><span class="summary-value"><%= totals.enrollments %></span><span class="summary-note"><%= totals.avgLoad %> per student</span></div>
+  <div class="summary-box"><span class="summary-label">Seats filled</span><span class="summary-value"><%= totals.utilization %>%</span><span class="summary-note"><%= totals.enrollments %> of <%= totals.seats %></span></div>
+</div>
+
+<div class="grid grid-main">
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Enrollment by course</h2>
+      <a href="/courses" class="small">All courses</a>
+    </div>
+    <% if (!courseStats.length) { %>
+      <%- include('partials/empty', { heading: 'No courses', text: 'No courses have been created.', href: can('create') ? '/courses/new' : null, cta: 'Add course' }) %>
+    <% } else { %>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Course</th><th class="hide-sm">Instructor</th><th class="r">Enrolled</th><th style="width:26%">Capacity</th></tr></thead>
+        <tbody>
+          <% courseStats.forEach(function (c) { var pct = Math.min(100, Math.round(c.enrolled / c.capacity * 100)); %>
+            <tr>
+              <td><a class="code" href="/courses/<%= c._id %>"><%= c.code %></a> <span class="small"><%= c.title %></span></td>
+              <td class="hide-sm small"><%= c.teacher ? c.teacher.name : '—' %></td>
+              <td class="r num"><%= c.enrolled %> / <%= c.capacity %></td>
+              <td><div class="track" title="<%= pct %>% full"><div class="fill <%= pct >= 100 ? 'full' : pct >= 80 ? 'hot' : '' %>" style="--w: <%= pct %>%"></div></div></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+    <% } %>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Recent activity</h2>
+      <a href="/activity" class="small">Full log</a>
+    </div>
+    <% if (!activity.length) { %>
+      <%- include('partials/empty', { heading: 'No activity recorded', text: 'Changes made by staff and administrators are listed here.' }) %>
+    <% } else { %>
+      <ul class="feed">
+        <% activity.forEach(function (a) { %><%- include('partials/activityItem', { a: a }) %><% }) %>
+      </ul>
+    <% } %>
+  </section>
+</div>
+
+<div class="grid grid-3 mt">
+  <section class="panel">
+    <div class="panel-head"><h2>Students by major</h2></div>
+    <table class="table compact">
+      <tbody>
+        <% majors.forEach(function (m) { var pct = majorTotal ? Math.round(m.n / majorTotal * 100) : 0; %>
+          <tr><td><%= m.label %></td><td class="r num" style="width:40px"><%= m.n %></td><td style="width:40%"><div class="track"><div class="fill" style="--w: <%= pct %>%"></div></div></td></tr>
+        <% }) %>
+        <% if (!majors.length) { %><tr><td class="muted">No students.</td></tr><% } %>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Students by year</h2></div>
+    <table class="table compact">
+      <tbody>
+        <% years.forEach(function (y) { var pct = yearTotal ? Math.round(y.n / yearTotal * 100) : 0; %>
+          <tr><td><a href="/students?year=<%= y.year %>"><%= fmt.yearLabel(y.year) %></a></td><td class="r num" style="width:40px"><%= y.n %></td><td style="width:40%"><div class="track"><div class="fill" style="--w: <%= pct %>%"></div></div></td></tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Not enrolled</h2>
+      <% if (totals.unenrolled) { %><a href="/students?status=unenrolled" class="small">View all (<%= totals.unenrolled %>)</a><% } %>
+    </div>
+    <% if (!unenrolled.length) { %>
+      <%- include('partials/empty', { heading: 'None', text: 'All students are enrolled in at least one course.' }) %>
+    <% } else { %>
+      <table class="table compact">
+        <tbody>
+          <% unenrolled.forEach(function (s) { %>
+            <tr>
+              <td><a href="/students/<%= s._id %>"><%= s.lastName %>, <%= s.firstName %></a><br><span class="small muted"><%= s.major || 'Undeclared' %>, <%= fmt.yearLabel(s.year) %></span></td>
+              <td class="r"><% if (can('enroll')) { %><a class="btn btn-ghost btn-sm" href="/students/<%= s._id %>/enroll">Enroll</a><% } %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    <% } %>
+  </section>
+</div>
+<%- include('partials/footer') %>

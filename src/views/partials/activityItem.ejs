@@ -1,0 +1,19 @@
+<%
+  var verbs = { create: 'added', update: 'edited', delete: 'deleted', enroll: 'updated enrollments for', unenroll: 'unenrolled', role: 'changed the role of', register: 'joined as' };
+  var icons = { create: 'plus', update: 'edit', delete: 'trash', enroll: 'layers', unenroll: 'minus', role: 'shield', register: 'user' };
+  var paths = { teacher: '/teachers/', course: '/courses/', student: '/students/', user: '/users' };
+  var href = a.action !== 'delete' && a.entityId ? (a.entity === 'user' ? '/users' : paths[a.entity] + a.entityId) : null;
+%>
+<li>
+  <span class="verb verb-<%= a.action %>"><svg class="i"><use href="#i-<%= icons[a.action] %>"/></svg></span>
+  <div class="feed-text">
+    <% if (a.action === 'register') { %>
+      <b><%= a.label %></b> joined as <%= a.details %>
+    <% } else { %>
+      <b><%= a.actorName %></b> <%= verbs[a.action] %> <%= a.action === 'create' || a.action === 'delete' ? (a.entity === 'user' ? 'user' : a.entity) : '' %>
+      <% if (href && can('read')) { %><a class="obj" href="<%= href %>"><%= a.label %></a><% } else { %><span class="obj"><%= a.label %></span><% } %>
+    <% } %>
+    <% if (a.details && a.action !== 'register') { %><span class="feed-detail"><%= a.details %></span><% } %>
+  </div>
+  <time datetime="<%= new Date(a.createdAt).toISOString() %>" title="<%= new Date(a.createdAt).toLocaleString('en-GB') %>"><%= fmt.timeAgo(a.createdAt) %></time>
+</li>

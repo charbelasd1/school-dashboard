@@ -1,0 +1,11 @@
+<%- include('partials/header') %>
+<div class="<%= currentUser ? '' : 'login-wrap' %>">
+  <div class="panel error-box">
+    <div class="panel-head"><h2>Error <%= status %>: <%= title %></h2></div>
+    <div class="panel-pad">
+      <p><%= message %></p>
+      <p style="margin-top:16px"><a class="btn" href="<%= currentUser ? '/dashboard' : '/login' %>"><%= currentUser ? 'Return to dashboard' : 'Go to login' %></a></p>
+    </div>
+  </div>
+</div>
+<%- include('partials/footer') %>

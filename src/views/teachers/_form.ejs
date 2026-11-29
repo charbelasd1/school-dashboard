@@ -1,0 +1,42 @@
+<%
+  var hd = teacher.hireDate ? new Date(teacher.hireDate) : null;
+  var hdValue = hd && !isNaN(hd) ? hd.toISOString().slice(0, 10) : '';
+  var inv = function (f) { return errors[f] ? 'aria-invalid=true' : ''; };
+%>
+<form action="<%= action %>" method="POST" class="panel panel-pad" novalidate>
+  <div class="form-section">
+    <div><h3>Identity</h3><p>How this teacher appears across the app.</p></div>
+    <div class="form-grid">
+      <div class="field full">
+        <label for="name">Full name <span class="hint">required</span></label>
+        <input id="name" type="text" name="name" value="<%= teacher.name || '' %>" required autofocus <%= inv('name') %>>
+        <%- include('../partials/fieldError', { field: 'name' }) %>
+      </div>
+      <div class="field full">
+        <label for="email">Email <span class="hint">required · unique</span></label>
+        <input id="email" type="email" name="email" value="<%= teacher.email || '' %>" required placeholder="name@school.edu" <%= inv('email') %>>
+        <%- include('../partials/fieldError', { field: 'email' }) %>
+      </div>
+    </div>
+  </div>
+  <div class="form-section">
+    <div><h3>Appointment</h3><p>Department and start date.</p></div>
+    <div class="form-grid">
+      <div class="field">
+        <label for="department">Department</label>
+        <input id="department" type="text" name="department" value="<%= teacher.department || '' %>" list="dept-list" placeholder="e.g. Computer Science" <%= inv('department') %>>
+        <datalist id="dept-list"><% (departments || []).forEach(function (d) { %><option value="<%= d %>"><% }) %></datalist>
+        <%- include('../partials/fieldError', { field: 'department' }) %>
+      </div>
+      <div class="field">
+        <label for="hireDate">Hire date</label>
+        <input id="hireDate" type="date" name="hireDate" value="<%= hdValue %>" <%= inv('hireDate') %>>
+        <%- include('../partials/fieldError', { field: 'hireDate' }) %>
+      </div>
+    </div>
+  </div>
+  <div class="form-actions">
+    <a class="btn btn-ghost" href="<%= cancelUrl %>">Cancel</a>
+    <button type="submit" class="btn btn-accent"><svg class="i i-sm"><use href="#i-check"/></svg><%= submitLabel %></button>
+  </div>
+</form>

@@ -1,0 +1,9 @@
+<%- include('../partials/header') %>
+<header class="page-head">
+  <div>
+    <nav class="crumbs"><a href="/dashboard">Home</a><span class="sep">›</span><a href="/students">Students</a><span class="sep">›</span><a href="/students/<%= student._id %>"><%= [student.firstName, student.lastName].filter(Boolean).join(' ') || 'Student' %></a><span class="sep">›</span><span>Edit</span></nav>
+    <h1>Edit student</h1>
+  </div>
+</header>
+<%- include('_form', { action: '/students/' + student._id + '?_method=PUT', submitLabel: 'Save changes', cancelUrl: '/students/' + student._id }) %>
+<%- include('../partials/footer') %>

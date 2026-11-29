@@ -1,0 +1,88 @@
+<%- include('../partials/header') %>
+<% var n = course.students.length, pct = Math.min(100, Math.round(n / course.capacity * 100)), free = Math.max(0, course.capacity - n); %>
+<header class="page-head">
+  <div>
+    <nav class="crumbs"><a href="/dashboard">Home</a><span class="sep">›</span><a href="/courses">Courses</a><span class="sep">›</span><span><%= course.code %></span></nav>
+    <div style="margin-top:14px"><span class="code code-lg"><%= course.code %></span></div>
+    <h1><%= course.title %></h1>
+    <div class="facts">
+      <% if (course.teacher) { %><span><svg class="i"><use href="#i-teacher"/></svg><a href="/teachers/<%= course.teacher._id %>"><%= course.teacher.name %></a></span><% } %>
+      <span><svg class="i"><use href="#i-layers"/></svg><%= fmt.plural(course.credits, 'credit') %></span>
+      <span><svg class="i"><use href="#i-seat"/></svg><%= course.capacity %> seats</span>
+    </div>
+  </div>
+  <div class="page-actions">
+    <% if (can('enroll')) { %><a class="btn btn-accent" href="/courses/<%= course._id %>/roster"><svg class="i i-sm"><use href="#i-list"/></svg>Manage roster</a><% } %>
+    <% if (can('update')) { %><a class="btn btn-ghost" href="/courses/<%= course._id %>/edit"><svg class="i i-sm"><use href="#i-edit"/></svg>Edit</a><% } %>
+    <%- include('../partials/deleteButton', { action: '/courses/' + course._id, confirmText: 'Delete ' + course.code + '? ' + (n ? n + ' student(s) will be unenrolled.' : '') }) %>
+  </div>
+</header>
+
+<div class="grid grid-main">
+  <div class="stack">
+    <% if (course.description) { %><p class="desc"><%= course.description %></p><% } %>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Enrolled students <span class="muted">(<%= n %>)</span></h2>
+        </div>
+        <% if (n) { %><div class="field-search js-only" style="max-width:220px;flex:0 1 220px"><svg class="i i-sm"><use href="#i-search"/></svg><input type="search" placeholder="Filter" data-filter="enrolled-list" aria-label="Filter students"></div><% } %>
+      </div>
+      <% if (!n) { %>
+        <%- include('../partials/empty', { heading: 'No students enrolled', text: 'Add students from the roster page.', href: can('enroll') ? '/courses/' + course._id + '/roster' : null, cta: 'Open roster' }) %>
+      <% } else { %>
+        <div class="table-wrap">
+          <table class="table" id="enrolled-list">
+            <thead><tr><th>Student</th><th class="hide-sm">Major</th><th>Year</th></tr></thead>
+            <tbody>
+              <% course.students.forEach(function (s) { %>
+                <tr data-text="<%= s.fullName %> <%= s.email %> <%= s.major %>">
+                  <td><a class="person" href="/students/<%= s._id %>"><%- include('../partials/avatar', { name: s.fullName, seed: s.email, size: 'sm' }) %><span style="min-width:0"><span class="person-name"><%= s.fullName %></span><span class="person-sub"><%= s.email %></span></span></a></td>
+                  <td class="hide-sm"><%= s.major || '—' %></td>
+                  <td class="small"><%= fmt.yearLabel(s.year) %></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+    </section>
+  </div>
+
+  <aside class="stack">
+    <section class="panel panel-pad">
+      <h3 class="box-title">Seat availability</h3>
+      <div style="display:flex;align-items:baseline;gap:8px;margin:10px 0 14px">
+        <span class="kpi-value num"><%= n %></span><span class="muted">of <%= course.capacity %> taken</span>
+      </div>
+      <div class="meter">
+        <div class="track"><div class="fill <%= pct >= 100 ? 'full' : pct >= 80 ? 'hot' : '' %>" style="--w: <%= pct %>%"></div></div>
+        <div class="meter-legend"><span><%= pct %>% full</span><span><%= free %> free</span></div>
+      </div>
+      <% if (pct >= 100) { %><div class="alert alert-note mt" style="margin-top:16px"><svg class="i i-sm"><use href="#i-alert"/></svg>This course is full. Raise the capacity to enroll more.</div><% } %>
+    </section>
+
+    <% if (n) { %>
+    <section class="panel panel-pad">
+      <h3 class="box-title">Students by year</h3>
+      <ul class="legend">
+        <% [1,2,3,4,5].forEach(function (y) { if (!byYear[y]) return; %>
+          <li><span class="sw" style="--c: var(--ink); opacity: <%= (0.25 + y * 0.15).toFixed(2) %>"></span><span><%= fmt.yearLabel(y) %></span><b><%= byYear[y] %></b></li>
+        <% }) %>
+      </ul>
+    </section>
+    <% } %>
+
+    <% if (course.teacher) { %>
+    <section class="panel panel-pad">
+      <h3 class="box-title">Instructor</h3>
+      <a class="person" href="/teachers/<%= course.teacher._id %>">
+        <%- include('../partials/avatar', { name: course.teacher.name, seed: course.teacher.email, square: true }) %>
+        <span style="min-width:0"><span class="person-name"><%= course.teacher.name %></span><span class="person-sub"><%= course.teacher.department || course.teacher.email %></span></span>
+      </a>
+    </section>
+    <% } %>
+  </aside>
+</div>
+<%- include('../partials/footer') %>

@@ -1,0 +1,20 @@
+CSC456 - Advanced Web Programming - Project 2
+School Management Dashboard
+
+Team members:
+  - <Full name> - <Student ID>
+  - <Full name> - <Student ID>
+
+Public GitHub repository:
+  https://github.com/<username>/<repo>
+
+Live Render deployment URL:
+  https://<service-name>.onrender.com
+
+MongoDB Atlas connection string URI:
+  mongodb+srv://<user>:<password>@<cluster>.mongodb.net/school_dashboard?retryWrites=true&w=majority
+
+Demo accounts (after running `npm run seed` against Atlas):
+  admin@school.edu  / Admin123!   (role: admin)
+  staff@school.edu  / Staff123!   (role: staff)
+  viewer@school.edu / Viewer123!  (role: viewer)

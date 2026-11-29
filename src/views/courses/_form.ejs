@@ -1,0 +1,59 @@
+<%
+  var selectedTeacher = course.teacher ? String(course.teacher._id || course.teacher) : '';
+  var inv = function (f) { return errors[f] ? 'aria-invalid=true' : ''; };
+%>
+<form action="<%= action %>" method="POST" class="panel panel-pad" novalidate>
+  <div class="form-section">
+    <div><h3>Catalogue entry</h3><p>The code must be 2–5 letters followed by 3 digits, e.g. <code>CSC456</code>.</p></div>
+    <div class="form-grid">
+      <div class="field">
+        <label for="code">Code <span class="hint">required · unique</span></label>
+        <input id="code" class="code-input" type="text" name="code" value="<%= course.code || '' %>" required maxlength="8" placeholder="CSC456" autofocus <%= inv('code') %>>
+        <%- include('../partials/fieldError', { field: 'code' }) %>
+      </div>
+      <div class="field">
+        <label for="credits">Credits <span class="hint">1–6</span></label>
+        <input id="credits" type="number" name="credits" min="1" max="6" value="<%= course.credits || '' %>" required <%= inv('credits') %>>
+        <%- include('../partials/fieldError', { field: 'credits' }) %>
+      </div>
+      <div class="field full">
+        <label for="title">Title <span class="hint">required</span></label>
+        <input id="title" type="text" name="title" value="<%= course.title || '' %>" required placeholder="Advanced Web Programming" <%= inv('title') %>>
+        <%- include('../partials/fieldError', { field: 'title' }) %>
+      </div>
+      <div class="field full">
+        <label for="description">Description <span class="hint">optional · 600 chars</span></label>
+        <textarea id="description" name="description" maxlength="600" placeholder="What students will learn…" <%= inv('description') %>><%= course.description || '' %></textarea>
+        <%- include('../partials/fieldError', { field: 'description' }) %>
+      </div>
+    </div>
+  </div>
+  <div class="form-section">
+    <div><h3>Staffing &amp; seats</h3><p>Each course has exactly one teacher (one-to-many). Enrollment stops when capacity is reached.</p></div>
+    <div class="form-grid">
+      <div class="field">
+        <label for="teacher">Teacher <span class="hint">required</span></label>
+        <select id="teacher" name="teacher" required <%= inv('teacher') %>>
+          <option value="">Choose a teacher…</option>
+          <% teachers.forEach(function (t) { %>
+            <option value="<%= t._id %>" <%= String(t._id) === selectedTeacher ? 'selected' : '' %>><%= t.name %><%= t.department ? ' — ' + t.department : '' %></option>
+          <% }) %>
+        </select>
+        <%- include('../partials/fieldError', { field: 'teacher' }) %>
+        <% if (teachers.length === 0) { %><div class="field-error">No teachers exist yet. <a href="/teachers/new">Create one first.</a></div><% } %>
+      </div>
+      <div class="field">
+        <label for="capacity">Capacity <span class="hint">seats</span></label>
+        <div class="input-affix">
+          <input id="capacity" type="number" name="capacity" min="1" max="500" value="<%= course.capacity || 30 %>" <%= inv('capacity') %>>
+          <span class="affix">seats</span>
+        </div>
+        <%- include('../partials/fieldError', { field: 'capacity' }) %>
+      </div>
+    </div>
+  </div>
+  <div class="form-actions">
+    <a class="btn btn-ghost" href="<%= cancelUrl %>">Cancel</a>
+    <button type="submit" class="btn btn-accent"><svg class="i i-sm"><use href="#i-check"/></svg><%= submitLabel %></button>
+  </div>
+</form>

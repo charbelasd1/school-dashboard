@@ -1,0 +1,66 @@
+<%- include('../partials/header') %>
+<header class="page-head">
+  <div>
+    <nav class="crumbs"><a href="/dashboard">Home</a><span class="sep">›</span><span>Teachers</span></nav>
+    <h1>Teachers</h1>
+    <p class="lede"><%= fmt.plural(pager.total, 'teacher') %><%= q || department ? ' match your filters' : ' across ' + fmt.plural(departments.length, 'department') %>.</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-ghost" href="/teachers/export.csv<%= urlWith({}).replace(/^[^?]*/, '') %>"><svg class="i i-sm"><use href="#i-download"/></svg>Export CSV</a>
+    <% if (can('create')) { %><a class="btn btn-accent" href="/teachers/new" data-new><svg class="i i-sm"><use href="#i-plus"/></svg>New teacher</a><% } %>
+  </div>
+</header>
+
+<section class="panel">
+  <form class="toolbar" method="GET" action="/teachers" role="search">
+    <div class="field-search">
+      <svg class="i i-sm"><use href="#i-search"/></svg>
+      <input type="search" name="q" value="<%= q %>" placeholder="Search name, email, department" data-search-input aria-label="Search teachers">
+    </div>
+    <select name="department" class="compact" data-autosubmit aria-label="Department">
+      <option value="">All departments</option>
+      <% departments.forEach(function (d) { %><option <%= d === department ? 'selected' : '' %>><%= d %></option><% }) %>
+    </select>
+    <input type="hidden" name="sort" value="<%= sort %>"><input type="hidden" name="dir" value="<%= dir %>">
+    <button class="btn btn-ghost btn-sm no-js">Apply</button>
+    <span class="grow"></span>
+    <% if (q || department) { %><a class="btn btn-quiet btn-sm" href="/teachers"><svg class="i i-sm"><use href="#i-x"/></svg>Clear</a><% } %>
+  </form>
+
+  <% if (!teachers.length) { %>
+    <%- include('../partials/empty', { heading: q || department ? 'No matches' : 'No teachers yet', text: q || department ? 'Try a different search or clear the filters.' : 'Add your first faculty member to start building courses.', href: !q && !department && can('create') ? '/teachers/new' : null, cta: 'Add a teacher' }) %>
+  <% } else { %>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr>
+        <%- include('../partials/sortTh', { key: 'name', label: 'Teacher' }) %>
+        <%- include('../partials/sortTh', { key: 'department', label: 'Department', cls: 'hide-sm' }) %>
+        <th>Courses</th>
+        <%- include('../partials/sortTh', { key: 'hired', label: 'Hired', cls: 'hide-sm' }) %>
+        <th class="actions"><span class="sr-only">Actions</span></th>
+      </tr></thead>
+      <tbody>
+        <% teachers.forEach(function (t) { %>
+          <tr>
+            <td>
+              <a class="person" href="/teachers/<%= t._id %>">
+                <%- include('../partials/avatar', { name: t.name, seed: t.email, square: true }) %>
+                <span style="min-width:0"><span class="person-name"><%= t.name %></span><span class="person-sub"><%= t.email %></span></span>
+              </a>
+            </td>
+            <td class="hide-sm"><% if (t.department) { %><span class="tag"><span class="dot" style="--h: <%= fmt.hue(t.department) %>"></span><%= t.department %></span><% } else { %><span class="muted">—</span><% } %></td>
+            <td><div class="codes"><% t.courses.forEach(function (c) { %><a class="code" href="/courses/<%= c._id %>"><%= c.code %></a><% }) %><% if (!t.courses.length) { %><span class="muted small">None</span><% } %></div></td>
+            <td class="hide-sm num muted small"><%= fmt.date(t.hireDate, { month: 'short', year: 'numeric' }) %></td>
+            <td class="actions">
+              <% if (can('update')) { %><a class="btn btn-ghost btn-sm btn-icon" href="/teachers/<%= t._id %>/edit" title="Edit" aria-label="Edit <%= t.name %>"><svg class="i i-sm"><use href="#i-edit"/></svg></a><% } %>
+              <%- include('../partials/deleteButton', { action: '/teachers/' + t._id, confirmText: 'Delete teacher ' + t.name + '? This cannot be undone.', small: true }) %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <%- include('../partials/pager') %>
+  <% } %>
+</section>
+<%- include('../partials/footer') %>

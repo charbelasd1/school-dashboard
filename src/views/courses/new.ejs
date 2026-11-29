@@ -1,0 +1,10 @@
+<%- include('../partials/header') %>
+<header class="page-head">
+  <div>
+    <nav class="crumbs"><a href="/dashboard">Home</a><span class="sep">›</span><a href="/courses">Courses</a><span class="sep">›</span><span>New</span></nav>
+    <h1>New course</h1>
+    <p class="lede">Add a course to the catalogue and assign its teacher.</p>
+  </div>
+</header>
+<%- include('_form', { action: '/courses', submitLabel: 'Create course', cancelUrl: '/courses' }) %>
+<%- include('../partials/footer') %>

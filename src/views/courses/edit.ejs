@@ -1,0 +1,9 @@
+<%- include('../partials/header') %>
+<header class="page-head">
+  <div>
+    <nav class="crumbs"><a href="/dashboard">Home</a><span class="sep">›</span><a href="/courses">Courses</a><span class="sep">›</span><a href="/courses/<%= course._id %>"><%= course.code || 'Course' %></a><span class="sep">›</span><span>Edit</span></nav>
+    <h1>Edit <%= course.code || 'course' %></h1>
+  </div>
+</header>
+<%- include('_form', { action: '/courses/' + course._id + '?_method=PUT', submitLabel: 'Save changes', cancelUrl: '/courses/' + course._id }) %>
+<%- include('../partials/footer') %>

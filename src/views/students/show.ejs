@@ -1,0 +1,80 @@
+<%- include('../partials/header') %>
+<% var pct = Math.min(100, Math.round(totalCredits / maxCredits * 100)); var over = totalCredits > maxCredits; %>
+<header class="page-head">
+  <div class="profile">
+    <%- include('../partials/avatar', { name: student.fullName, seed: student.email, size: 'lg' }) %>
+    <div>
+      <nav class="crumbs"><a href="/dashboard">Home</a><span class="sep">›</span><a href="/students">Students</a><span class="sep">›</span><span><%= fmt.yearLabel(student.year) %></span></nav>
+      <h1><%= student.fullName %></h1>
+      <div class="facts">
+        <span><svg class="i"><use href="#i-mail"/></svg><a href="mailto:<%= student.email %>"><%= student.email %></a></span>
+        <span><svg class="i"><use href="#i-cap"/></svg><%= student.major || 'Undeclared' %></span>
+        <span><svg class="i"><use href="#i-calendar"/></svg>On file since <%= fmt.date(student.createdAt) %></span>
+      </div>
+    </div>
+  </div>
+  <div class="page-actions">
+    <% if (can('enroll')) { %><a class="btn btn-accent" href="/students/<%= student._id %>/enroll"><svg class="i i-sm"><use href="#i-layers"/></svg>Manage enrollments</a><% } %>
+    <% if (can('update')) { %><a class="btn btn-ghost" href="/students/<%= student._id %>/edit"><svg class="i i-sm"><use href="#i-edit"/></svg>Edit</a><% } %>
+    <%- include('../partials/deleteButton', { action: '/students/' + student._id, confirmText: 'Delete student ' + student.fullName + '? Their enrollments will be removed too.' }) %>
+  </div>
+</header>
+
+<div class="statline" style="--cols: 4">
+  <div><b class="num"><%= student.courses.length %></b><span class="kpi-label">Courses</span></div>
+  <div><b class="num" style="<%= over ? 'color:var(--danger)' : '' %>"><%= totalCredits %><small> / <%= maxCredits %></small></b><span class="kpi-label">Credit load</span></div>
+  <div><b class="num"><%= student.year %> <small>(<%= fmt.yearLabel(student.year) %>)</small></b><span class="kpi-label">Year</span></div>
+  <div><b class="num"><%= new Set(student.courses.map(function (c) { return c.teacher ? String(c.teacher._id) : ''; }).filter(Boolean)).size %></b><span class="kpi-label">Teachers</span></div>
+</div>
+
+<div class="grid grid-main">
+  <section>
+    <div class="section-title">
+      <div>
+        <h2>Enrolled courses</h2>
+      </div>
+    </div>
+    <% if (!student.courses.length) { %>
+      <div class="panel"><%- include('../partials/empty', { heading: 'No enrolled courses', text: student.firstName + ' is not taking any courses.', href: can('enroll') ? '/students/' + student._id + '/enroll' : null, cta: 'Enroll in courses' }) %></div>
+    <% } else { %>
+      <div class="panel table-wrap">
+        <table class="table">
+          <thead><tr><th>Code</th><th>Title</th><th class="r">Credits</th><th class="hide-sm">Instructor</th></tr></thead>
+          <tbody>
+            <% student.courses.forEach(function (c) { %>
+              <tr>
+                <td><a class="code" href="/courses/<%= c._id %>"><%= c.code %></a></td>
+                <td><%= c.title %></td>
+                <td class="r num"><%= c.credits %></td>
+                <td class="hide-sm"><% if (c.teacher) { %><a href="/teachers/<%= c.teacher._id %>"><%= c.teacher.name %></a><% } else { %>—<% } %></td>
+              </tr>
+            <% }) %>
+            <tr><td colspan="2"><strong>Total</strong></td><td class="r num"><strong><%= totalCredits %></strong></td><td class="hide-sm"></td></tr>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </section>
+
+  <aside class="stack">
+    <section class="panel panel-pad">
+      <h3 class="box-title">Credit load</h3>
+      <div style="display:flex;align-items:baseline;gap:8px;margin:10px 0 14px">
+        <span class="kpi-value num"><%= totalCredits %></span><span class="muted">credits enrolled</span>
+      </div>
+      <div class="meter">
+        <div class="track"><div class="fill <%= over ? 'full' : pct >= 80 ? 'hot' : '' %>" style="--w: <%= pct %>%"></div></div>
+        <div class="meter-legend"><span>0</span><span>Max <%= maxCredits %></span></div>
+      </div>
+      <% if (over) { %><div class="alert alert-error" style="margin-top:16px"><svg class="i i-sm"><use href="#i-alert"/></svg>Above the recommended <%= maxCredits %>-credit load.</div><% } %>
+    </section>
+    <section class="panel panel-pad">
+      <h3 class="box-title">Year of study</h3>
+      <div class="meter">
+        <div class="track"><div class="fill" style="--w: <%= Math.min(100, student.year / 4 * 100) %>%"></div></div>
+        <div class="meter-legend"><span>Freshman</span><span>Senior</span></div>
+      </div>
+    </section>
+  </aside>
+</div>
+<%- include('../partials/footer') %>

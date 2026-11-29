@@ -1,0 +1,40 @@
+<%- include('../partials/header') %>
+<header class="page-head">
+  <div>
+    <nav class="crumbs"><a href="/dashboard">Home</a><span class="sep">›</span><span>Activity log</span></nav>
+    <h1>Activity log</h1>
+    <p class="lede">Every create, edit, delete, enrollment and role change, with who did it and when.</p>
+  </div>
+</header>
+
+<section class="panel">
+  <div class="toolbar">
+    <div class="chips">
+      <a class="chip <%= !entity ? 'on' : '' %>" href="<%= urlWith({ entity: '', page: '' }) %>">Everything</a>
+      <% entities.forEach(function (e) { %><a class="chip <%= entity === e ? 'on' : '' %>" href="<%= urlWith({ entity: e, page: '' }) %>"><%= e.charAt(0).toUpperCase() + e.slice(1) %>s</a><% }) %>
+    </div>
+    <span class="grow"></span>
+    <form method="GET" action="/activity" style="display:flex;gap:6px">
+      <% if (entity) { %><input type="hidden" name="entity" value="<%= entity %>"><% } %>
+      <select name="action" class="compact" data-autosubmit aria-label="Action">
+        <option value="">All actions</option>
+        <% actions.forEach(function (a) { %><option value="<%= a %>" <%= action === a ? 'selected' : '' %>><%= a %></option><% }) %>
+      </select>
+      <button class="btn btn-ghost btn-sm no-js">Apply</button>
+    </form>
+  </div>
+  <% if (!groups.length) { %>
+    <%- include('../partials/empty', { heading: 'No activity found', text: entity || action ? 'No activity matches these filters.' : 'Changes will be recorded here as people use the app.' }) %>
+  <% } else { %>
+    <% groups.forEach(function (g) {
+      var d = new Date(g.date), today = new Date(), yest = new Date(Date.now() - 864e5);
+      var label = d.toDateString() === today.toDateString() ? 'Today' : d.toDateString() === yest.toDateString() ? 'Yesterday' : fmt.date(d, { weekday: 'long', day: 'numeric', month: 'long' }); %>
+      <div class="day-head"><span><%= label %></span><span><%= g.items.length %></span></div>
+      <ul class="feed">
+        <% g.items.forEach(function (a) { %><%- include('../partials/activityItem', { a: a }) %><% }) %>
+      </ul>
+    <% }) %>
+    <%- include('../partials/pager') %>
+  <% } %>
+</section>
+<%- include('../partials/footer') %>

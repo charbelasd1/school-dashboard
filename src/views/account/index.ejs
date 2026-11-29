@@ -1,0 +1,82 @@
+<%- include('../partials/header') %>
+<header class="page-head">
+  <div class="profile">
+    <%- include('../partials/avatar', { name: currentUser.name, seed: currentUser.email, size: 'lg' }) %>
+    <div>
+      <nav class="crumbs"><a href="/dashboard">Home</a><span class="sep">›</span><span>My account</span></nav>
+      <h1><%= currentUser.name %></h1>
+      <div class="facts">
+        <span><svg class="i"><use href="#i-mail"/></svg><%= currentUser.email %></span>
+        <span><span class="role role-<%= currentUser.role %>"><%= currentUser.role %></span></span>
+        <span><svg class="i"><use href="#i-calendar"/></svg>Member since <%= fmt.date(currentUser.createdAt) %></span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="grid grid-main">
+  <div class="stack">
+    <form action="/account?_method=PUT" method="POST" class="panel panel-pad" novalidate>
+      <div class="form-section">
+        <div><h3>Profile</h3><p>Your name appears in the activity log.</p></div>
+        <div class="form-grid">
+          <div class="field full">
+            <label for="name">Name</label>
+            <input id="name" type="text" name="name" value="<%= values.name %>" required maxlength="60" <%= errors.name ? 'aria-invalid=true' : '' %>>
+            <%- include('../partials/fieldError', { field: 'name' }) %>
+          </div>
+          <div class="field full">
+            <label for="email">Email <span class="hint">used to log in</span></label>
+            <input id="email" type="email" name="email" value="<%= values.email %>" required <%= errors.email ? 'aria-invalid=true' : '' %>>
+            <%- include('../partials/fieldError', { field: 'email' }) %>
+          </div>
+        </div>
+      </div>
+      <div class="form-actions"><button class="btn btn-accent"><svg class="i i-sm"><use href="#i-check"/></svg>Save profile</button></div>
+    </form>
+
+    <form action="/account/password?_method=PUT" method="POST" class="panel panel-pad" novalidate>
+      <div class="form-section">
+        <div><h3>Password</h3><p>Stored as a bcrypt hash. Nobody, admins included, can see it.</p></div>
+        <div class="form-grid">
+          <div class="field full">
+            <label for="currentPassword">Current password</label>
+            <input id="currentPassword" type="password" name="currentPassword" required autocomplete="current-password" <%= pwErrors.currentPassword ? 'aria-invalid=true' : '' %>>
+            <%- include('../partials/fieldError', { field: 'currentPassword', errors: pwErrors }) %>
+          </div>
+          <div class="field">
+            <label for="newPassword">New password</label>
+            <div class="pw-wrap">
+              <input id="newPassword" type="password" name="newPassword" required minlength="8" autocomplete="new-password" <%= pwErrors.newPassword ? 'aria-invalid=true' : '' %>>
+              <button type="button" class="pw-toggle js-only" data-pw-toggle>Show</button>
+            </div>
+            <div class="strength js-only" data-strength-for="newPassword" data-score="0"><i></i><i></i><i></i><i></i></div>
+            <%- include('../partials/fieldError', { field: 'newPassword', errors: pwErrors }) %>
+          </div>
+          <div class="field">
+            <label for="confirmPassword">Confirm new password</label>
+            <input id="confirmPassword" type="password" name="confirmPassword" required minlength="8" autocomplete="new-password" <%= pwErrors.confirmPassword ? 'aria-invalid=true' : '' %>>
+            <%- include('../partials/fieldError', { field: 'confirmPassword', errors: pwErrors }) %>
+          </div>
+        </div>
+      </div>
+      <div class="form-actions"><button class="btn"><svg class="i i-sm"><use href="#i-key"/></svg>Change password</button></div>
+    </form>
+  </div>
+
+  <aside class="stack">
+    <section class="panel panel-pad">
+      <h3 class="box-title">Your permissions</h3>
+      <div class="codes" style="gap:6px"><% permissions.forEach(function (p) { %><code class="code"><%= p %></code><% }) %></div>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><h3>Your recent changes</h3><span class="small muted num"><%= total %> total</span></div>
+      <% if (!recent.length) { %>
+        <%- include('../partials/empty', { heading: 'No changes recorded' }) %>
+      <% } else { %>
+        <ul class="feed"><% recent.forEach(function (a) { %><%- include('../partials/activityItem', { a: a }) %><% }) %></ul>
+      <% } %>
+    </section>
+  </aside>
+</div>
+<%- include('../partials/footer') %>

@@ -1,0 +1,43 @@
+<%- include('../partials/header') %>
+<header class="page-head">
+  <div>
+    <nav class="crumbs"><a href="/dashboard">Home</a><span class="sep">›</span><a href="/students">Students</a><span class="sep">›</span><a href="/students/<%= student._id %>"><%= student.fullName %></a><span class="sep">›</span><span>Enrollments</span></nav>
+    <h1>Manage enrollments</h1>
+    <p class="lede">Tick the courses <%= student.firstName %> should take. Full courses can't be added. Recommended maximum: <%= maxCredits %> credits.</p>
+  </div>
+  <div class="field-search js-only" style="max-width:260px"><svg class="i i-sm"><use href="#i-search"/></svg><input type="search" placeholder="Filter courses" data-filter="picker" aria-label="Filter courses"></div>
+</header>
+
+<form action="/students/<%= student._id %>/enroll?_method=PUT" method="POST">
+  <% if (!courses.length) { %>
+    <div class="panel"><%- include('../partials/empty', { heading: 'No courses exist yet', href: can('create') ? '/courses/new' : null, cta: 'Create a course' }) %></div>
+  <% } %>
+  <div class="pick-grid" id="picker" data-picker data-max="<%= maxCredits %>">
+    <% courses.forEach(function (c) {
+      var id = String(c._id), on = enrolled.has(id), n = counts[id] || 0;
+      var full = n >= c.capacity && !on; var pct = Math.min(100, Math.round(n / c.capacity * 100)); %>
+      <label class="pick <%= full ? 'is-full' : '' %>" data-text="<%= c.code %> <%= c.title %> <%= c.teacher ? c.teacher.name : '' %>">
+        <input type="checkbox" name="courses" value="<%= id %>" data-credits="<%= c.credits %>" <%= on ? 'checked' : '' %> <%= full ? 'disabled' : '' %>>
+        <span class="box"><svg class="i"><use href="#i-check"/></svg></span>
+        <span><span class="code"><%= c.code %></span></span>
+        <h4><%= c.title %></h4>
+        <div class="meta"><span><%= fmt.plural(c.credits, 'credit') %></span><span>·</span><span><%= c.teacher ? c.teacher.name : '—' %></span></div>
+        <div class="track"><div class="fill <%= pct >= 100 ? 'full' : pct >= 80 ? 'hot' : '' %>" style="--w: <%= pct %>%"></div></div>
+        <div class="meta"><span class="num"><%= n %>/<%= c.capacity %> seats</span><% if (full) { %><span class="role role-admin" style="padding:2px 5px">Full</span><% } %></div>
+      </label>
+    <% }) %>
+  </div>
+
+  <div class="sticky-bar">
+    <div class="sum">
+      <span><b data-sum-courses><%= enrolled.size %></b> courses</span>
+      <span><b data-sum-credits>–</b> credits</span>
+      <span class="small" data-sum-warn hidden style="color:var(--mark)">Over <%= maxCredits %> credits</span>
+    </div>
+    <div style="display:flex;gap:8px">
+      <a class="btn btn-ghost" href="/students/<%= student._id %>">Cancel</a>
+      <button type="submit" class="btn btn-accent"><svg class="i i-sm"><use href="#i-check"/></svg>Save enrollments</button>
+    </div>
+  </div>
+</form>
+<%- include('../partials/footer') %>

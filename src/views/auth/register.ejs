@@ -1,0 +1,39 @@
+<%- include('../partials/header') %>
+<div class="login-wrap">
+  <div class="login-box">
+    <section class="login-form">
+      <h1>Create account</h1>
+      <p class="muted small">New accounts have read-only access until an administrator changes the role.</p>
+      <form action="/register" method="POST" class="form">
+        <div class="field">
+          <label for="name">Full name</label>
+          <input id="name" type="text" name="name" value="<%= values.name || '' %>" required maxlength="60" autofocus autocomplete="name" <%= errors.name ? 'aria-invalid=true' : '' %>>
+          <%- include('../partials/fieldError', { field: 'name' }) %>
+        </div>
+        <div class="field">
+          <label for="email">Email address</label>
+          <input id="email" type="email" name="email" value="<%= values.email || '' %>" required autocomplete="email" <%= errors.email ? 'aria-invalid=true' : '' %>>
+          <%- include('../partials/fieldError', { field: 'email' }) %>
+        </div>
+        <div class="field">
+          <label for="password">Password <span class="hint">at least 8 characters</span></label>
+          <div class="pw-wrap">
+            <input id="password" type="password" name="password" required minlength="8" autocomplete="new-password" <%= errors.password ? 'aria-invalid=true' : '' %>>
+            <button type="button" class="pw-toggle js-only" data-pw-toggle>Show</button>
+          </div>
+          <div class="strength js-only" data-strength-for="password" data-score="0"><i></i><i></i><i></i><i></i></div>
+          <%- include('../partials/fieldError', { field: 'password' }) %>
+        </div>
+        <div class="field">
+          <label for="confirmPassword">Confirm password</label>
+          <input id="confirmPassword" type="password" name="confirmPassword" required minlength="8" autocomplete="new-password" <%= errors.confirmPassword ? 'aria-invalid=true' : '' %>>
+          <%- include('../partials/fieldError', { field: 'confirmPassword' }) %>
+        </div>
+        <button type="submit" class="btn btn-block">Create account</button>
+      </form>
+      <p class="small">Already have an account? <a href="/login">Log in</a></p>
+    </section>
+    <%- include('_art') %>
+  </div>
+</div>
+<%- include('../partials/footer') %>

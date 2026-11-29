@@ -1,0 +1,33 @@
+</main>
+<footer class="site-foot">
+  <div class="wrap site-foot-inner">
+    <span>© <%= new Date().getFullYear() %> USEK · Office of the Registrar</span>
+    <span>CSC456 Project 2 · Student Information System</span>
+  </div>
+</footer>
+
+<dialog id="confirm-dialog" aria-labelledby="confirm-title">
+  <form method="dialog" class="modal">
+    <div class="modal-head" id="confirm-title">Please confirm</div>
+    <div class="modal-body"><p data-confirm-text></p></div>
+    <div class="modal-foot">
+      <button value="cancel" class="btn btn-ghost">Cancel</button>
+      <button value="ok" class="btn btn-danger-solid" data-confirm-ok>Delete</button>
+    </div>
+  </form>
+</dialog>
+
+<% if (currentUser) { %>
+<dialog id="palette" aria-label="Search records">
+  <div class="modal palette">
+    <div class="palette-input">
+      <svg class="i"><use href="#i-search"/></svg>
+      <input type="text" placeholder="Search by name, course code or email…" autocomplete="off" spellcheck="false" aria-controls="palette-list" data-palette-input>
+    </div>
+    <ul class="palette-list" id="palette-list" role="listbox" data-palette-list></ul>
+    <div class="palette-foot">↑ ↓ to select · Enter to open · Esc to close</div>
+  </div>
+</dialog>
+<% } %>
+</body>
+</html>

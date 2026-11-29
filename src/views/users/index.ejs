@@ -1,0 +1,89 @@
+<%- include('../partials/header') %>
+<%
+  var byRole = { admin: 0, staff: 0, viewer: 0 };
+  users.forEach(function (u) { byRole[u.role] = (byRole[u.role] || 0) + 1; });
+  var allPerms = [
+    ['read', 'View lists & details'], ['create', 'Create records'], ['update', 'Edit records'],
+    ['enroll', 'Manage enrollments'], ['delete', 'Delete records'], ['manageUsers', 'Manage users & roles']
+  ];
+%>
+<header class="page-head">
+  <div>
+    <nav class="crumbs"><a href="/dashboard">Home</a><span class="sep">›</span><span>User accounts</span></nav>
+    <h1>User accounts</h1>
+    <p class="lede">Promote, demote or remove accounts. Changes take effect on the user's next request. Each request re-reads the role from the database.</p>
+  </div>
+</header>
+
+<div class="statline" style="--cols: 4">
+  <div><b class="num"><%= users.length %></b><span class="kpi-label">Accounts</span></div>
+  <div><b class="num"><%= byRole.admin %></b><span class="kpi-label">Admins</span></div>
+  <div><b class="num"><%= byRole.staff %></b><span class="kpi-label">Staff</span></div>
+  <div><b class="num"><%= byRole.viewer %></b><span class="kpi-label">Viewers</span></div>
+</div>
+
+<div class="grid grid-main">
+  <section class="panel">
+    <div class="panel-head"><h2>Accounts</h2></div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>User</th><th>Role</th><th class="hide-sm">Activity</th><th class="hide-sm">Joined</th><th class="actions"><span class="sr-only">Actions</span></th></tr></thead>
+        <tbody>
+          <% users.forEach(function (u) { var self = String(u._id) === String(currentUser._id); var st = stats[String(u._id)]; %>
+            <tr>
+              <td>
+                <span class="person">
+                  <%- include('../partials/avatar', { name: u.name, seed: u.email }) %>
+                  <span style="min-width:0"><span class="person-name"><%= u.name %><% if (self) { %> <span class="muted small">(you)</span><% } %></span><span class="person-sub"><%= u.email %></span></span>
+                </span>
+              </td>
+              <td>
+                <% if (self) { %>
+                  <span class="role role-<%= u.role %>"><%= u.role %></span>
+                <% } else { %>
+                  <form action="/users/<%= u._id %>/role?_method=PUT" method="POST" style="display:flex;gap:6px;align-items:center">
+                    <select name="role" class="compact" data-autosubmit aria-label="Role for <%= u.name %>">
+                      <% roles.forEach(function (r) { %><option value="<%= r %>" <%= r === u.role ? 'selected' : '' %>><%= r %></option><% }) %>
+                    </select>
+                    <button class="btn btn-ghost btn-sm no-js">Save</button>
+                  </form>
+                <% } %>
+              </td>
+              <td class="hide-sm small"><% if (st) { %><span class="num"><%= st.n %></span> <span class="muted">actions · last <%= fmt.timeAgo(st.last) %></span><% } else { %><span class="muted">—</span><% } %></td>
+              <td class="hide-sm small muted num"><%= fmt.date(u.createdAt) %></td>
+              <td class="actions">
+                <% if (!self) { %><%- include('../partials/deleteButton', { action: '/users/' + u._id, confirmText: 'Delete the account ' + u.email + '? They will be signed out immediately.', small: true }) %><% } %>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <div>
+        <h3 class="box-title">RBAC</h3>
+        <h2>Permission matrix</h2>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="table matrix">
+        <thead><tr><th>Permission</th><% roles.forEach(function (r) { %><th><span class="role role-<%= r %>"><%= r %></span></th><% }) %></tr></thead>
+        <tbody>
+          <% allPerms.forEach(function (p) { %>
+            <tr>
+              <td><span class="small"><%= p[1] %></span><br><code class="muted" style="font-size:11px"><%= p[0] %></code></td>
+              <% roles.forEach(function (r) { var ok = permissions[r].indexOf(p[0]) !== -1; %>
+                <td><% if (ok) { %><svg class="i yes" aria-label="Yes"><use href="#i-check"/></svg><% } else { %><svg class="i no" aria-label="No"><use href="#i-minus"/></svg><% } %></td>
+              <% }) %>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+    <div class="panel-foot small muted">New sign-ups are always <strong>viewer</strong>. The very first account becomes admin.</div>
+  </section>
+</div>
+<%- include('../partials/footer') %>

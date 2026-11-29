@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title><%= typeof title !== 'undefined' ? title + ' | ' : '' %>USEK SIS</title>
+  <link rel="icon" href="/img/usek-icon.png" type="image/png">
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/theme.js"></script>
+  <script src="/js/app.js" defer></script>
+</head>
+<body class="<%= currentUser ? 'app' : 'guest' %>" data-perms="<%= perms.join(',') %>">
+<%- include('icons') %>
+<%
+  var roleNames = { admin: 'Administrator', staff: 'Staff', viewer: 'Read-only' };
+%>
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a href="<%= currentUser ? '/dashboard' : '/login' %>" class="brand">
+      <img class="brand-logo" src="/img/usek-logo.png" width="70" height="53" alt="USEK, Holy Spirit University of Kaslik">
+      <span class="brand-text"><b>Student Information System</b><small>Office of the Registrar</small></span>
+    </a>
+    <% if (currentUser) { %>
+      <div class="topbar-right">
+        <button type="button" class="topbar-search" data-palette-open>
+          <svg class="i i-sm"><use href="#i-search"/></svg><span>Search records</span><kbd data-mod>Ctrl K</kbd>
+        </button>
+        <span class="topbar-user">
+          <a href="/account"><%= currentUser.name %></a>
+          <span class="topbar-role"><%= roleNames[currentUser.role] || currentUser.role %></span>
+        </span>
+        <button type="button" class="topbar-btn theme-toggle" data-theme-toggle title="Switch light/dark" aria-label="Switch light or dark theme">
+          <svg class="i i-sm t-moon"><use href="#i-moon"/></svg><svg class="i i-sm t-sun"><use href="#i-sun"/></svg>
+        </button>
+        <form action="/logout" method="POST" class="inline">
+          <button type="submit" class="topbar-btn">Log out</button>
+        </form>
+      </div>
+    <% } %>
+  </div>
+</header>
+<% if (currentUser) {
+  var tab = function (href, label) {
+    var active = href === '/dashboard' ? path === '/dashboard' : path.indexOf(href) === 0;
+    return '<a href="' + href + '"' + (active ? ' class="active" aria-current="page"' : '') + '>' + label + '</a>';
+  };
+%>
+<nav class="tabs" aria-label="Main">
+  <div class="wrap tabs-inner">
+    <%- tab('/dashboard', 'Dashboard') %>
+    <%- tab('/students', 'Students') %>
+    <%- tab('/courses', 'Courses') %>
+    <%- tab('/teachers', 'Teachers') %>
+    <%- tab('/activity', 'Activity log') %>
+    <% if (can('manageUsers')) { %><%- tab('/users', 'User accounts') %><% } %>
+    <%- tab('/account', 'My account') %>
+  </div>
+</nav>
+<% } %>
+<main class="<%= currentUser ? 'wrap content' : 'guest-main' %>" id="content">
+<% (flash || []).forEach(function (f) { %>
+  <div class="notice notice-<%= f.type === 'error' ? 'error' : 'success' %>" role="status">
+    <svg class="i i-sm"><use href="#i-<%= f.type === 'error' ? 'alert' : 'check' %>"/></svg>
+    <p><%= f.message %></p>
+    <button type="button" data-notice-close aria-label="Dismiss"><svg class="i i-sm"><use href="#i-x"/></svg></button>
+  </div>
+<% }) %>

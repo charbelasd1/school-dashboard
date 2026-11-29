@@ -1,0 +1,44 @@
+<%- include('../partials/header') %>
+<div class="login-wrap">
+  <div class="login-box">
+    <section class="login-form">
+      <h1>Log in</h1>
+      <p class="muted small">Sign in with your university email address.</p>
+      <% if (error) { %><div class="notice notice-error" role="alert"><svg class="i i-sm"><use href="#i-alert"/></svg><p><%= error %></p></div><% } %>
+      <form action="/login" method="POST" class="form">
+        <div class="field">
+          <label for="email">Email address</label>
+          <input id="email" type="email" name="email" value="<%= values.email || '' %>" required autofocus autocomplete="username">
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="pw-wrap">
+            <input id="password" type="password" name="password" required autocomplete="current-password">
+            <button type="button" class="pw-toggle js-only" data-pw-toggle>Show</button>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-block">Log in</button>
+      </form>
+      <p class="small">Don't have an account? <a href="/register">Create one</a></p>
+
+      <% if (demoAccounts.length) { %>
+        <div class="demo">
+          <p class="demo-title">Demo accounts</p>
+          <table class="table compact">
+            <tbody>
+              <% demoAccounts.forEach(function (d) { %>
+                <tr>
+                  <td><span class="role role-<%= d.role %>"><%= d.role %></span></td>
+                  <td class="small"><%= d.email %><br><span class="muted"><%= d.password %></span></td>
+                  <td class="r"><button type="button" class="btn btn-ghost btn-sm js-only" data-demo data-email="<%= d.email %>" data-password="<%= d.password %>">Use</button></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+    </section>
+    <%- include('_art') %>
+  </div>
+</div>
+<%- include('../partials/footer') %>
