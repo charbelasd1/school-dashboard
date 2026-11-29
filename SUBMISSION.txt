@@ -2,8 +2,8 @@ CSC456 - Advanced Web Programming - Project 2
 School Management Dashboard
 
 Team members:
-  - <Full name> - <Student ID>
-  - <Full name> - <Student ID>
+  - charbel N assaad - 202401829
+  - Joseph A Tomko -  202301835i
 
 Public GitHub repository:
   https://github.com/charbelasd1/school-dashboard
