@@ -1,4 +1,4 @@
-// MongoDB connection using Mongoose (local MongoDB or MongoDB Atlas, depending on MONGO_URI)
+
 const mongoose = require('mongoose');
 
 async function connectDB(uri) {
